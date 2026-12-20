@@ -1,0 +1,34 @@
+name: Rollback gate
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Release to check (rename intentionally fails)
+        type: choice
+        options: [v2, rename]
+        default: v2
+permissions:
+  contents: read
+jobs:
+  rehearse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build runner
+        run: docker build -t revertdrill:ci .
+      - name: Test and rehearse on SQLite and PostgreSQL
+        env:
+          CANDIDATE: ${{ inputs.candidate || 'v2' }}
+        run: bash ci/check.sh revertdrill:ci "$CANDIDATE"
+      - name: Save release reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rollback-reports
+          path: reports-ci/
+          if-no-files-found: warn

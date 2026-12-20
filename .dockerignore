@@ -1,0 +1,9 @@
+*
+!drill.py
+!databases.py
+!requirements-postgres.txt
+!report.py
+!report.html
+!releases/
+!tests/
+**/__pycache__/

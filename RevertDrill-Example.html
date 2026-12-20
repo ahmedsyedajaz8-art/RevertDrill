@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RevertDrill · Rollback rehearsal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f3;color:#152c37;font:16px/1.48 system-ui,sans-serif}
+main{max-width:970px;margin:auto;padding:30px 36px}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:1px solid #ced7d5}
+strong{display:flex;align-items:center;gap:10px;font-size:19px;letter-spacing:-.6px}
+svg{display:block;background:#103b3e;border-radius:10px;padding:5px}
+time,footer,small{color:#50636b;font-size:13px;font-weight:400}
+h1{font-size:clamp(30px,5vw,45px);line-height:1.13;letter-spacing:-.045em;margin:25px 0 6px}
+p{margin:0 0 22px;color:#445c67}
+section{background:white;border-radius:13px;overflow:hidden;border:1px solid #d4dfde}
+table{width:100%;text-align:left;border-collapse:collapse;font-size:15px}
+thead,tfoot{background:#e5efee}
+th,td{padding:11px 16px}
+tbody th{font-weight:600}
+tbody tr,tfoot{border-top:1px solid #e1e8e6}
+thead th{font-size:13px}
+tbody div{display:inline-block;vertical-align:top;width:calc(100% - 38px)}
+i{display:inline-block;width:34px;font:13px/1.85 monospace;color:#61747d}
+small{display:block;margin-top:1px}
+td,thead th:not(:first-child){text-align:center;width:21%}
+.tag{display:inline-block;padding:4px 12px;border-radius:6px;font-size:13px;font-weight:650;min-width:82px}
+.PASS{background:#dcf6e7;color:#075b43}
+.SKIP{background:#f0f2f3;color:#556574}
+.FAIL,.BLOCK{background:#ffede2;color:#a3330e}
+tfoot .BLOCK{background:#aa3517;color:white}
+tfoot .PASS{background:#09644b;color:white}
+aside{background:#fff3e9;border-left:4px solid #cd592c;margin:18px 0;padding:16px 20px;font-size:15px;border-radius:0 8px 8px 0}
+.success{background:#e2f2e9;border-color:#147451}
+h2{font-size:17px;margin:0 0 4px}
+samp{display:block;color:#993313;margin-bottom:5px;overflow-wrap:anywhere}
+code,samp{font-size:14px}
+footer{margin:16px 0}
+@media(max-width:670px){
+main{padding:16px 12px}th,td{padding:11px 5px}th:first-child{padding-left:10px}
+table,aside,p{font-size:14px}small{font-size:12px}i{display:none}tbody div{width:100%}
+.tag{min-width:0;font-size:12px;padding:4px 6px}thead th{font-size:12px}time{font-size:12px}
+aside{padding:13px}h2{font-size:15px}
+}
+@media print{main{padding:0}body{background:white}tr,aside{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<strong><svg width="36" height="36" viewBox="0 0 26 26" aria-hidden="true">
+<path d="M9 4 3 10l6 6M4 10h12a6 6 0 0 1 0 12h-5" fill="none" stroke="#a5f4cf" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>RevertDrill</strong><time>2026-12-20 03:06 UTC</time>
+</header>
+<h1>Rollback rehearsal</h1>
+<p>Can version 1 still read and write orders after version 2 changes the database?</p>
+<section>
+<table aria-label="Rollback checks by candidate">
+<thead><tr><th scope="col">Check</th><th scope="col">Add currency</th><th scope="col">Rename the total</th></tr></thead>
+<tbody><tr><th scope="row"><i>01</i><div>Create an order with v1<small>Write O-101 and check its total.</small></div></th><td><span class="tag PASS">Passed</span></td><td><span class="tag PASS">Passed</span></td></tr><tr><th scope="row"><i>02</i><div>Apply the migration<small>Keep the same database for every later step.</small></div></th><td><span class="tag PASS">Passed</span></td><td><span class="tag PASS">Passed</span></td></tr><tr><th scope="row"><i>03</i><div>Run v2<small>Read O-101, create O-102 and verify both orders.</small></div></th><td><span class="tag PASS">Passed</span></td><td><span class="tag PASS">Passed</span></td></tr><tr><th scope="row"><i>04</i><div>Switch back to v1<small>Read both orders with the original query.</small></div></th><td><span class="tag PASS">Passed</span></td><td><span class="tag FAIL">Failed</span></td></tr><tr><th scope="row"><i>05</i><div>Write again with v1<small>Create O-103 and verify all three totals.</small></div></th><td><span class="tag PASS">Passed</span></td><td><span class="tag SKIP">Skipped</span></td></tr><tr><th scope="row"><i>06</i><div>Return to v2<small>Read all three orders and verify their currency.</small></div></th><td><span class="tag PASS">Passed</span></td><td><span class="tag SKIP">Skipped</span></td></tr></tbody>
+<tfoot><tr><th scope="row">Release decision</th><td><span class="tag PASS">Passed</span></td><td><span class="tag BLOCK">Blocked</span></td></tr></tfoot>
+</table>
+</section>
+<aside><h2>Rename the total &middot; Switch back to v1</h2><samp>OperationalError: no such column: total_paise</samp>Version 2 reads <code>amount_paise</code>. After rollback, version 1 still requests <code>total_paise</code>. Keep the original column until every version that depends on it has retired.</aside>
+<footer><span>Demo matched expectations</span><span>SQLite 3.49.1 &middot; Disposable test data</span></footer>
+</main>
+</body>
+</html>

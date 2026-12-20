@@ -1,0 +1,9 @@
+reports/
+reports-*/
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+*.db
+*.sqlite*
